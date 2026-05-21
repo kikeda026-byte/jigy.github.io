@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uber Toilet — Clean Restrooms, On Demand</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#0a0a0a;--white:#f9f7f4;--cream:#f2ede6;--accent:#00c896;--accent-dark:#009e76;--muted:#888;--border:rgba(0,0,0,0.1);--card-bg:#ffffff;--section-gap:100px}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--white);color:var(--black);line-height:1.75;overflow-x:hidden}
+.lang-switch{display:flex;gap:.4rem;align-items:center}
+.lang-btn{background:transparent;border:1.5px solid rgba(0,0,0,.15);border-radius:100px;padding:.25rem .7rem;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif;transition:all .2s;color:var(--black)}
+.lang-btn.active{background:var(--accent);border-color:var(--accent);color:white}
+.lang-btn:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 5vw;background:rgba(249,247,244,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);gap:1rem}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:1.5rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.4rem;white-space:nowrap}
+.nav-logo .dot{color:var(--accent)}
+.nav-links{display:flex;gap:1.6rem;list-style:none}
+.nav-links a{text-decoration:none;color:var(--black);font-size:.8rem;font-weight:400;opacity:.7;transition:opacity .2s;white-space:nowrap}
+.nav-links a:hover{opacity:1}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.btn-primary{background:var(--black);color:white;padding:.9rem 2rem;border-radius:100px;font-size:.9rem;font-weight:700;text-decoration:none;display:inline-block;transition:transform .2s,background .2s;border:none;cursor:pointer;white-space:nowrap;font-family:'Noto Sans TC',sans-serif}
+.btn-primary:hover{background:var(--accent);transform:translateY(-2px)}
+.btn-outline{background:transparent;color:var(--black);padding:.9rem 2rem;border-radius:100px;font-size:.9rem;font-weight:400;text-decoration:none;display:inline-block;border:1.5px solid rgba(0,0,0,.2);transition:border-color .2s,transform .2s;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 5vw;padding-top:80px;gap:4rem;background:var(--white);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-200px;right:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(0,200,150,.12) 0%,transparent 70%);pointer-events:none}
+.hero-text{position:relative;z-index:1}
+.hero-tag{display:inline-block;background:var(--accent);color:white;font-size:.72rem;font-weight:700;letter-spacing:.08em;padding:.3rem .8rem;border-radius:100px;margin-bottom:1.5rem;text-transform:uppercase}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.5rem,5vw,4.2rem);line-height:1.1;letter-spacing:-.03em;margin-bottom:1.5rem}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero-sub{font-size:1rem;color:#444;max-width:480px;margin-bottom:2.5rem;font-weight:300}
+.hero-actions{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.hero-widget{background:var(--card-bg);border-radius:24px;padding:2rem;box-shadow:0 8px 40px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04)}
+.widget-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem}
+.location-input{display:flex;align-items:center;gap:.75rem;border:1.5px solid rgba(0,0,0,.12);border-radius:12px;padding:.85rem 1rem;margin-bottom:.75rem;transition:border-color .2s}
+.location-input:focus-within{border-color:var(--accent)}
+.location-input .icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;background:rgba(0,200,150,.15);color:var(--accent)}
+.location-input input{border:none;outline:none;background:transparent;font-family:'Noto Sans TC',sans-serif;font-size:.9rem;width:100%;color:var(--black)}
+.location-input input::placeholder{color:#bbb}
+.locate-btn{display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:var(--accent);cursor:pointer;margin-bottom:1.5rem;font-weight:500}
+.urgency-bar{background:var(--cream);border-radius:10px;padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.urgency-label{font-size:.8rem;color:#666}
+.urgency-select{border:none;background:transparent;font-family:'Noto Sans TC',sans-serif;font-size:.83rem;font-weight:700;color:var(--black);cursor:pointer}
+.call-btn{width:100%;background:var(--accent);color:white;border:none;border-radius:12px;padding:1rem;font-size:1rem;font-weight:700;font-family:'Noto Sans TC',sans-serif;cursor:pointer;transition:background .2s,transform .15s}
+.call-btn:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.eta-hint{text-align:center;font-size:.75rem;color:var(--muted);margin-top:.75rem}
+section{padding:var(--section-gap) 5vw}
+.section-label{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem}
+.section-title{font-family:'DM Serif Display',serif;font-size:clamp(2rem,3.5vw,3rem);line-height:1.15;letter-spacing:-.02em;margin-bottom:1rem}
+.section-body{font-size:1rem;color:#555;max-width:580px;font-weight:300;line-height:1.8}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:3rem}
+.step-card{background:var(--card-bg);border-radius:20px;padding:1.75rem;border:1px solid rgba(0,0,0,.06);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.step-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.08)}
+.step-num{font-family:'DM Serif Display',serif;font-size:3.5rem;color:rgba(0,200,150,.15);position:absolute;top:.5rem;right:1rem;line-height:1}
+.step-icon{font-size:1.8rem;margin-bottom:1rem;display:block}
+.step-card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.step-card p{font-size:.88rem;color:#666;line-height:1.7;font-weight:300}
+.pricing-section{background:var(--black);color:var(--white)}
+.pricing-section .section-title{color:var(--white)}
+.pricing-section .section-body{color:rgba(249,247,244,.65)}
+.pricing-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-top:3rem}
+.price-card{border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:1.75rem;transition:border-color .2s}
+.price-card:hover{border-color:var(--accent)}
+.price-card.featured{background:var(--accent);border-color:var(--accent)}
+.price-label{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(249,247,244,.5);margin-bottom:.5rem}
+.price-amount{font-family:'DM Serif Display',serif;font-size:2.4rem;line-height:1;margin-bottom:.25rem}
+.price-range{font-size:.8rem;opacity:.6;margin-bottom:1rem}
+.price-desc{font-size:.88rem;color:rgba(249,247,244,.6);font-weight:300;line-height:1.7}
+.price-total{margin-top:2rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.price-total-label{font-size:.9rem;opacity:.7}
+.price-total-amount{font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--accent)}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:3rem}
+.why-card{background:var(--cream);border-radius:20px;padding:1.75rem;display:flex;gap:1rem;align-items:flex-start;transition:background .2s}
+.why-card:hover{background:#eae4db}
+.why-icon{font-size:1.6rem;flex-shrink:0;margin-top:.1rem}
+.why-card h3{font-size:.95rem;font-weight:700;margin-bottom:.4rem}
+.why-card p{font-size:.85rem;color:#666;font-weight:300;line-height:1.7}
+.reviews-section{background:var(--black);color:var(--white)}
+.reviews-section .section-title{color:var(--white)}
+.reviews-section .section-body{color:rgba(249,247,244,.6)}
+.reviews-layout{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:3rem;align-items:start}
+.video-review-wrapper{position:relative;border-radius:20px;overflow:hidden;background:#111;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.video-review-wrapper video{width:100%;display:block}
+.video-badge{position:absolute;top:1rem;left:1rem;background:var(--accent);color:white;font-size:.7rem;font-weight:700;letter-spacing:.08em;padding:.25rem .7rem;border-radius:100px;text-transform:uppercase}
+.video-reviewer-info{padding:1.2rem 1.5rem;display:flex;align-items:center;gap:.75rem}
+.reviewer-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0;color:white}
+.reviewer-name{font-size:.9rem;font-weight:700}
+.reviewer-meta{font-size:.75rem;color:rgba(255,255,255,.5);margin-top:.1rem}
+.text-reviews{display:flex;flex-direction:column;gap:1.2rem}
+.text-review-card{background:rgba(255,255,255,.05);border-radius:16px;padding:1.4rem;border:1px solid rgba(255,255,255,.08);transition:border-color .2s}
+.text-review-card:hover{border-color:rgba(0,200,150,.4)}
+.review-header{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
+.review-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0}
+.av-a{background:rgba(0,200,150,.25);color:var(--accent)}
+.av-b{background:rgba(139,92,246,.25);color:#a78bfa}
+.av-c{background:rgba(251,191,36,.25);color:#fbbf24}
+.review-meta-name{font-size:.88rem;font-weight:700}
+.review-meta-sub{font-size:.72rem;color:rgba(255,255,255,.45)}
+.review-stars{margin-left:auto;font-size:.85rem;color:#fbbf24}
+.review-quote{font-size:.88rem;color:rgba(249,247,244,.7);line-height:1.7;font-weight:300}
+.privacy-section{background:var(--cream)}
+.privacy-inner{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.privacy-list{margin-top:2rem}
+.privacy-item{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.25rem}
+.privacy-check{width:24px;height:24px;border-radius:50%;background:var(--accent);color:white;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;margin-top:.1rem}
+.privacy-item-text h4{font-size:.92rem;font-weight:700;margin-bottom:.2rem}
+.privacy-item-text p{font-size:.85rem;color:#666;font-weight:300;line-height:1.6}
+.privacy-visual{background:var(--black);border-radius:24px;padding:2.5rem;color:var(--white)}
+.privacy-visual h3{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:1.5rem;line-height:1.2}
+.shield-stat{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.1);padding:.75rem 0;font-size:.88rem}
+.shield-stat span:first-child{color:rgba(255,255,255,.6)}
+.shield-stat span:last-child{font-weight:700;color:var(--accent)}
+.terms-section{background:var(--white)}
+.terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:3rem}
+.term-card{border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:1.5rem}
+.term-num{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.term-card h3{font-size:.95rem;font-weight:700;margin-bottom:.5rem}
+.term-card p{font-size:.84rem;color:#666;line-height:1.7;font-weight:300}
+footer{background:var(--black);color:var(--white);padding:4rem 5vw 2rem}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3rem;gap:2rem;flex-wrap:wrap}
+.footer-brand{font-family:'DM Serif Display',serif;font-size:2rem}
+.footer-brand .dot{color:var(--accent)}
+.footer-tagline{font-size:.85rem;color:rgba(255,255,255,.4);margin-top:.5rem;font-weight:300}
+.footer-links h4{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:1rem}
+.footer-links ul{list-style:none}
+.footer-links li{margin-bottom:.5rem}
+.footer-links a{text-decoration:none;color:rgba(255,255,255,.6);font-size:.88rem;transition:color .2s;font-weight:300}
+.footer-links a:hover{color:var(--accent)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:rgba(255,255,255,.3);flex-wrap:wrap;gap:1rem}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .7s ease both}
+.fade-up-2{animation:fadeUp .7s .1s ease both}
+.fade-up-3{animation:fadeUp .7s .2s ease both}
+.fade-up-4{animation:fadeUp .7s .3s ease both}
+@media(max-width:768px){.hero{grid-template-columns:1fr;padding-top:100px}.hero-widget{display:none}.why-grid,.privacy-inner,.reviews-layout{grid-template-columns:1fr}.nav-links{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Uber Toilet<span class="dot">.</span></div>
+  <ul class="nav-links">
+    <li><a href="#how" data-zh="使用方式" data-en="How It Works">使用方式</a></li>
+    <li><a href="#pricing" data-zh="收費標準" data-en="Pricing">收費標準</a></li>
+    <li><a href="#why" data-zh="為何選擇我們" data-en="Why Us">為何選擇我們</a></li>
+    <li><a href="#reviews" data-zh="顧客評價" data-en="Reviews">顧客評價</a></li>
+    <li><a href="#privacy" data-zh="隱私保障" data-en="Privacy">隱私保障</a></li>
+    <li><a href="#terms" data-zh="服務條款" data-en="Terms">服務條款</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-switch">
+      <button class="lang-btn active" onclick="setLang('zh')">中文</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+    <a href="#" class="btn-primary" style="font-size:.8rem;padding:.6rem 1.4rem" data-zh="立即註冊" data-en="Sign Up">立即註冊</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-text">
+    <div class="hero-tag fade-up" data-zh="🚖 移動廁所，即刻召喚" data-en="🚖 Mobile Restroom, On Demand">🚖 移動廁所，即刻召喚</div>
+    <h1 class="fade-up-2" data-zh="外出如廁問題，從此<em>徹底解決</em>" data-en="Your Restroom Emergency,<br><em>Solved in Minutes</em>">外出如廁問題，從此<em>徹底解決</em></h1>
+    <p class="hero-sub fade-up-3" data-zh="Uber Toilet 提供搨載廁所的專用計程車到府服務。乾淨、快速、完全私密，平均 3–8 分鐘抵達。" data-en="Uber Toilet dispatches a taxi equipped with a private restroom directly to you. Clean, fast, and fully private — average arrival in 3–8 minutes.">Uber Toilet 提供搨載廁所的專用計程車到府服務。乾淨、快速、完全私密，平均 3–8 分鐘抵達。</p>
+    <div class="hero-actions fade-up-4">
+      <a href="#" class="btn-primary" data-zh="下載 App" data-en="Download the App">下載 App</a>
+      <a href="#how" class="btn-outline" data-zh="了解使用方式" data-en="Learn How It Works">了解使用方式</a>
+    </div>
+  </div>
+  <div class="hero-widget fade-up-3">
+    <div class="widget-title" data-zh="📍 輸入所在位置，立刻呼叫" data-en="📍 Enter your location to call">📍 輸入所在位置，立刻呼叫</div>
+    <div class="location-input">
+      <div class="icon">📍</div>
+      <input type="text" id="location-field" data-placeholder-zh="當前位置（地址、地標、捻運站名）" data-placeholder-en="Current location (address, landmark, station)" placeholder="當前位置（地址、地標、捻運站名）"/>
+    </div>
+    <div class="locate-btn" onclick="autoLocate()">
+      <span data-zh="🎯 自動取得目前位置" data-en="🎯 Auto-detect my location">🎯 自動取得目前位置</span>
+    </div>
+    <div class="urgency-bar">
+      <span class="urgency-label" data-zh="緊急程度" data-en="Urgency">緊急程度</span>
+      <select class="urgency-select">
+        <option data-zh="🔴 非常緊急（5分鐘內）" data-en="🔴 Very Urgent (within 5 min)">🔴 非常緊急（5分鐘內）</option>
+        <option data-zh="🟡 有點緊急！10分鐘內）" data-en="🟡 Somewhat Urgent (within 10 min)">🟡 有點緊急！10分鐘內）</option>
+        <option data-zh="🟢 普通（15分鐘左右）" data-en="🟢 Normal (around 15 min)">🟢 普通（15分鐘左右）</option>
+      </select>
+    </div>
+    <button class="call-btn" onclick="callTaxi()"><span data-zh="🚖 呼叫廁所計程車" data-en="🚖 Call the Toilet Taxi">🚖 呼叫廁所計程車</span></button>
+    <p class="eta-hint" id="eta-msg" data-zh="平均抵達時間：3–8 分鐘" data-en="Average arrival: 3–8 minutes">平均抵達時間：3–8 分鐘</p>
+  </div>
+</div>
+
+<section id="how" style="background:var(--cream)">
+  <div class="section-label" data-zh="使用方式" data-en="HOW IT WORKS">使用方式</div>
+  <h2 class="section-title" data-zh="從呼叫到使用，只需四個步驟" data-en="From Call to Use, Just Four Steps">從呼叫到使用，只需四個步驟</h2>
+  <p class="section-body" data-zh="全程在 App 內完成，無需繁琐操作。到達時間平均 3–8 分鐘。" data-en="Everything done in the app. No fuss. Average arrival 3–8 minutes.">全程在 App 內完成，無需繁琐操作。到達時間平均 3–8 分鐘。</p>
+  <div class="steps-grid">
+    <div class="step-card"><span class="step-num">01</span><span class="step-icon">📱</span><h3 data-zh="在 App 輸入位置" data-en="Enter Location in App">在 App 輸入位置</h3><p data-zh="開啟 App，輸入或以 GPS 自動取得當前位置，選擇緊急程度後送出請求。" data-en="Open the app, enter or auto-detect your location, select urgency level, and send your request.">開啟 App，輸入或以 GPS 自動取得當前位置，選擇緊急程度後送出請求。</p></div>
+    <div class="step-card"><span class="step-num">02</span><span class="step-icon">🚖</span><h3 data-zh="最近的計程車出發" data-en="Nearest Taxi Dispatched">最近的計程車出發</h3><p data-zh="附近巡邏中的 Uber Toilet 專用計程車立即派遣，您可即時追蹤車輛位置。" data-en="The nearest patrolling Uber Toilet taxi is dispatched instantly. Track its location in real-time.">附近巡邏中的 Uber Toilet 專用計程車立即派遣，您可即時追蹤車輛位置。</p></div>
+    <div class="step-card"><span class="step-num">03</span><span class="step-icon">🚪</span><h3 data-zh="上車使用廁所" data-en="Board &amp; Use the Restroom">上車使用廁所</h3><p data-zh="計程車抵達後以 QR Code 辦理入車，使用車內乾淨廁所，車門全程自動鎖定。" data-en="When the taxi arrives, check in via QR code. Use the clean onboard restroom — the door locks automatically.">計程車抵達後以 QR Code 辦理入車，使用車內乾淨廁所，車門全程自動鎖定。</p></div>
+    <div class="step-card"><span class="step-num">04</span><span class="step-icon">💳</span><h3 data-zh="自動結帳完成" data-en="Auto Payment &amp; Done">自動結帳完成</h3><p data-zh="使用完畢後，App 自動計算並扣款，電子收據即時開立，無需現金。" data-en="After use, the app automatically calculates and charges the fee. Digital receipt issued instantly. No cash needed.">使用完畢後，App 自動計算並扣款，電子收據即時開立，無需現金。</p></div>
+  </div>
+</section>
+
+<section id="pricing" class="pricing-section">
+  <div class="section-label" style="color:var(--accent)" data-zh="收費標準" data-en="PRICING">收費標準</div>
+  <h2 class="section-title" data-zh="透明收費，單次不超過 ¥1,000" data-en="Transparent Pricing, Under ¥1,000 Per Use">透明收費，單次不超過 ¥1,000</h2>
+  <p class="section-body" data-zh="費用由三項明細合計，使用時間越短越划算。" data-en="The total is made up of three clear line items. The shorter you use it, the more you save.">費用由三項明細合計，使用時間越短越划算。</p>
+  <div class="pricing-cards">
+    <div class="price-card"><div class="price-label" data-zh="🚽 廁所使用費" data-en="🚽 Restroom Fee">🚽 廁所使用費</div><div class="price-amount">¥100–200</div><div class="price-range" data-zh="固定費用" data-en="Fixed fee">固定費用</div><p class="price-desc" data-zh="每次使用所收取的基本廁所費，用於維持符合公共衛生標準的清潔設備。" data-en="The base restroom fee charged per use. Goes toward maintaining hygiene standards equivalent to public restrooms.">每次使用所收取的基本廁所費，用於維持符合公共衛生標準的清潔設備。</p></div>
+    <div class="price-card featured"><div class="price-label" style="color:rgba(255,255,255,.8)" data-zh="⏱ 時間手續費" data-en="⏱ Time Fee">⏱ 時間手續費</div><div class="price-amount">¥150–300</div><div class="price-range" data-zh="依使用時間計費" data-en="Varies by duration">依使用時間計費</div><p class="price-desc" style="color:rgba(255,255,255,.85)" data-zh="依入室至離開的時間計費，時間越短越優惠。標準 3–5 分鐘約 ¥150。" data-en="Charged by time from entry to exit. Shorter use = lower cost. A standard 3–5 min visit is around ¥150.">依入室至離開的時間計費，時間越短越優惠。標準 3–5 分鐘約 ¥150。</p></div>
+    <div class="price-card"><div class="price-label" data-zh="⚙️ 服務費" data-en="⚙️ Service Fee">⚙️ 服務費</div><div class="price-amount">¥200–250</div><div class="price-range" data-zh="派車・清詔・營運費" data-en="Dispatch, cleaning, ops">派車・清詔・營運費</div><p class="price-desc" data-zh="涵蓋派車手續費、車內清詔、衛生用品補充及司機薪酬的營運管理費。" data-en="Covers dispatch fees, cabin cleaning, hygiene supplies, and driver compensation.">涵蓋派車手續費、車內清詔、衛生用品補充及司機薪酬的營運管理費。</p></div>
+  </div>
+  <div class="price-total">
+    <span class="price-total-label" data-zh="合計目安（單次）" data-en="Estimated total (per use)">合計目安（單次）</span>
+    <span class="price-total-amount" data-zh="¥500–700 ／ 上限不超過 ¥1,000" data-en="¥500–700 / Max under ¥1,000">¥500–700 ／ 上限不超過 ¥1,000</span>
+  </div>
+</section>
+
+<section id="why" style="background:var(--white)">
+  <div class="section-label" data-zh="為何選擇我們" data-en="WHY UBER TOILET">為何選擇我們</div>
+  <h2 class="section-title" data-zh="為什麼是 Uber Toilet？" data-en="Why Choose Uber Toilet?">為什麼是 Uber Toilet？</h2>
+  <p class="section-body" data-zh="不必再等待公廁空位、繞路去便利商店。Uber Toilet 就是答案。" data-en="No more queuing for public toilets or detours to convenience stores. Uber Toilet has you covered.">不必再等待公廁空位、繞路去便利商店。Uber Toilet 就是答案。</p>
+  <div class="why-grid">
+    <div class="why-card"><div class="why-icon">⚡</div><div><h3 data-zh="無與倫比的速度" data-en="Unmatched Speed">無與倫比的速度</h3><p data-zh="派車後平均 3–8 分鐘抵達。市區主要地段幾乎 5 分鐘以內，緊急時刻也能放心。" data-en="Average 3–8 min arrival after dispatch. Most urban zones within 5 minutes — even in emergencies.">派車後平均 3–8 分鐘抵達。市區主要地段幾乎 5 分鐘以內，緊急時刻也能放心。</p></div></div>
+    <div class="why-card"><div class="why-icon">✨</div><div><h3 data-zh="嚴格清詔管理" data-en="Strict Hygiene Standards">嚴格清詔管理</h3><p data-zh="每次使用後自動噏灣消毒劑，每週由專業人員進行深層清詔。" data-en="Automatic disinfectant spray after every use. Weekly deep cleaning by professional sanitization teams.">每次使用後自動噏灣消毒劑，每週由專業人員進行深層清詔。</p></div></div>
+    <div class="why-card"><div class="why-icon">🔒</div><div><h3 data-zh="完全私密" data-en="Complete Privacy">完全私密</h3><p data-zh="車軅完全隔離，使用中司機無法從外部確認車內狀況，讓您安心使用。" data-en="Fully enclosed cabin. The driver cannot see inside during use. Your privacy is always protected.">車軅完全隔離，使用中司機無法從外部確認車內狀況，讓您安心使用。</p></div></div>
+    <div class="why-card"><div class="why-icon">♿</div><div><h3 data-zh="無障礙設計" data-en="Barrier-Free Design">無障礙設計</h3><p data-zh="全車安裝手扰與折疊台，輪椅使用者也能安心乘用。" data-en="All vehicles equipped with handrails and fold-down platforms. Fully accessible for wheelchair users.">全車安裝手扰與折疊台，輪椅使用者也能安心乘用。</p></div></div>
+    <div class="why-card"><div class="why-icon">🌙</div><div><h3 data-zh="全天 24 小時服務" data-en="24/7 Service, 365 Days">全天 24 小時服務</h3><p data-zh="深夜、清晨、全年無休。無論深夜繁華街或値夜班途中，隨時可呼叫。" data-en="Available midnight, early morning, and every day of the year — whenever nature calls.">深夜、清晨、全年無休。無論深夜繁華街或値夜班途中，隨時可呼叫。</p></div></div>
+    <div class="why-card"><div class="why-icon">📍</div><div><h3 data-zh="不受地點限制" data-en="Works Anywhere">不受地點限制</h3><p data-zh="公園、活動會場、觀光景點、工地等傳統廁所難以抵達之處皆可服務。" data-en="Parks, event venues, tourist spots, construction sites — anywhere traditional restrooms can't reach.">公園、活動會場、觀光景點、工地等傳統廁所難以抵達之處皆可服務。</p></div></div>
+  </div>
+</section>
+
+<section id="reviews" class="reviews-section">
+  <div class="section-label" style="color:var(--accent)" data-zh="顧客評價" data-en="CUSTOMER REVIEWS">顧客評價</div>
+  <h2 class="section-title" data-zh="真實用戶的親身體驗" data-en="Real Stories from Real Users">真實用戶的親身體驗</h2>
+  <p class="section-body" data-zh="來自世界各地的用戶分享他們與 Uber Toilet 的實際使用心得。" data-en="Users from around the world share their honest experience with Uber Toilet.">來自世界各地的用戶分享他們與 Uber Toilet 的實際使用心得。</p>
+  <div class="reviews-layout">
+    <div>
+      <div class="video-review-wrapper">
+        <div class="video-badge" data-zh="⭐ 精選影片評價" data-en="⭐ Featured Video Review">⭐ 精選影片評價</div>
+        <video controls preload="metadata">
+          <source src="uber_toilet_review.mp4" type="video/mp4">
+        </video>
+        <div class="video-reviewer-info">
+          <div class="reviewer-avatar">UT</div>
+          <div>
+            <div class="reviewer-name" data-zh="Uber Toilet 用戶評價影片" data-en="Uber Toilet User Review Video">Uber Toilet 用戶評價影片</div>
+            <div class="reviewer-meta" data-zh="已驗證使用者・實際體驗分享" data-en="Verified user · Genuine experience">已驗證使用者・實際體驗分享</div>
+          </div>
+          <div style="margin-left:auto;color:#fbbf24">★★★★★</div>
+        </div>
+      </div>
+    </div>
+    <div class="text-reviews">
+      <div class="text-review-card">
+        <div class="review-header">
+          <div class="review-avatar av-a">陳</div>
+          <div><div class="review-meta-name" data-zh="陳小姐・台北" data-en="Ms. Chen · Taipei">陳小姐・台北</div><div class="review-meta-sub" data-zh="已驗證會員・使用 12 次" data-en="Verified member · 12 uses">已驗證會員・使用 12 次</div></div>
+          <div class="review-stars">★★★★★</div>
+        </div>
+        <p class="review-quote" data-zh="懷孕期間特別需要，以前每次外出都很擔心找不到廁所。有了 Uber Toilet，6 分鐘就到了，車內非常乾淨，讓我安心許多！" data-en="Incredibly helpful during my pregnancy. I used to worry every time I went out about finding a restroom. With Uber Toilet, the taxi arrived in 6 minutes and the cabin was spotless. Such a relief!">懷孕期間特別需要，以前每次外出都很擔心找不到廁所。有了 Uber Toilet，6 分鐘就到了，車內非常乾淨，讓我安心許多！</p>
+      </div>
+      <div class="text-review-card">
+        <div class="review-header">
+          <div class="review-avatar av-b">W</div>
+          <div><div class="review-meta-name" data-zh="Wang Fang・香港" data-en="Wang Fang · Hong Kong">Wang Fang・香港</div><div class="review-meta-sub" data-zh="已驗證會員・使用 8 次" data-en="Verified member · 8 uses">已驗證會員・使用 8 次</div></div>
+          <div class="review-stars">★★★★★</div>
+        </div>
+        <p class="review-quote" data-zh="在音樂節活動中使用，現場公廁排隊超長。App 操作超簡單，4 分鐘就到了。費用不到 700 日圓，完全値得！" data-en="Used it at a music festival where the public toilet lines were insane. The app was super easy, the taxi showed up in 4 minutes. Under ¥700 — totally worth it!">在音樂節活動中使用，現場公廁排隊超長。App 操作超簡單，4 分鐘就到了。費用不到 700 日圓，完全値得！</p>
+      </div>
+      <div class="text-review-card">
+        <div class="review-header">
+          <div class="review-avatar av-c">M</div>
+          <div><div class="review-meta-name" data-zh="Michael T.・新加坡" data-en="Michael T. · Singapore">Michael T.・新加坡</div><div class="review-meta-sub" data-zh="已驗證會員・使用 5 次" data-en="Verified member · 5 uses">已驗證會員・使用 5 次</div></div>
+          <div class="review-stars">★★★★☆</div>
+        </div>
+        <p class="review-quote" data-zh="隱私保障做得很好，完全感受不到司機的存在。唯一建議是希望服務範圍能再擴大，期待更多城市推出！" data-en="Privacy is excellent — you can't sense the driver's presence at all. My only suggestion is to expand the coverage area. Can't wait to see this in more cities!">隱私保障做得很好，完全感受不到司機的存在。唯一建議是希望服務範圍能再擴大，期待更多城市推出！</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" class="privacy-section">
+  <div class="privacy-inner">
+    <div>
+      <div class="section-label" data-zh="隱私保障" data-en="PRIVACY GUARANTEE">隱私保障</div>
+      <h2 class="section-title" data-zh="您的資料，我們全力守護" data-en="Your Data, Fully Protected">您的資料，我們全力守護</h2>
+      <p class="section-body" data-zh="Uber Toilet 將用戶隱私視為最高優先事項，採用業界最高規格的安全措施。" data-en="Uber Toilet treats user privacy as the highest priority, with industry-leading security built in from the ground up.">Uber Toilet 將用戶隱私視為最高優先事項，採用業界最高規格的安全措施。</p>
+      <div class="privacy-list">
+        <div class="privacy-item"><div class="privacy-check">✓</div><div class="privacy-item-text"><h4 data-zh="最小化位置資訊收集" data-en="Minimal Location Data Collection">最小化位置資訊收集</h4><p data-zh="位置資訊僅用於計程車派遣，使用完畢後自動刪除。" data-en="Location data is used only for taxi dispatch and automatically deleted after use.">位置資訊僅用於計程車派遣，使用完畢後自動刪除。</p></div></div>
+        <div class="privacy-item"><div class="privacy-check">✓</div><div class="privacy-item-text"><h4 data-zh="使用紀錄匿名化" data-en="Anonymized Usage Records">使用紀錄匿名化</h4><p data-zh="付款資料經加密及匿名化處理，絕不提供予第三方。" data-en="Payment data is encrypted and anonymized. Never shared with third parties.">付款資料經加密及匿名化處理，絕不提供予第三方。</p></div></div>
+        <div class="privacy-item"><div class="privacy-check">✓</div><div class="privacy-item-text"><h4 data-zh="車內無攝影設備" data-en="No In-Cabin Cameras">車內無攝影設備</h4><p data-zh="廁所隔間內完全未設置任何錄影或錄音設備，全程保障您的隱私。" data-en="No recording or audio devices inside the restroom cabin. Complete privacy guaranteed.">廁所隔間內完全未設置任何錄影或錄音設備，全程保障您的隱私。</p></div></div>
+        <div class="privacy-item"><div class="privacy-check">✓</div><div class="privacy-item-text"><h4 data-zh="符合 GDPR 及個人資料保護法" data-en="GDPR &amp; Data Protection Compliant">符合 GDPR 及個人資料保護法</h4><p data-zh="完全符合 GDPR 及各地個人資料保護相關法規。" data-en="Fully compliant with GDPR and applicable local data protection laws.">完全符合 GDPR 及各地個人資料保護相關法規。</p></div></div>
+      </div>
+    </div>
+    <div class="privacy-visual">
+      <h3 data-zh="安全儀表板" data-en="Security Dashboard">安全儀表板</h3>
+      <div class="shield-stat"><span data-zh="資料加密" data-en="Data Encryption">資料加密</span><span>AES-256</span></div>
+      <div class="shield-stat"><span data-zh="位置資訊保存期限" data-en="Location Data Retention">位置資訊保存期限</span><span data-zh="使用後即時刪除" data-en="Deleted Immediately">使用後即時刪除</span></div>
+      <div class="shield-stat"><span data-zh="第三方提供" data-en="Third-Party Sharing">第三方提供</span><span data-zh="無" data-en="None">無</span></div>
+      <div class="shield-stat"><span data-zh="車內攝影機" data-en="In-Cabin Camera">車內攝影機</span><span data-zh="未設置" data-en="Not Installed">未設置</span></div>
+      <div class="shield-stat"><span data-zh="安全稽核" data-en="Security Audit">安全稽核</span><span data-zh="每季執行" data-en="Quarterly">每季執行</span></div>
+      <div class="shield-stat" style="border-bottom:none"><span data-zh="事故應對" data-en="Incident Response">事故應對</span><span data-zh="24 小時以內" data-en="Within 24 Hours">24 小時以內</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="terms" class="terms-section">
+  <div class="section-label" data-zh="服務條款" data-en="TERMS OF SERVICE">服務條款</div>
+  <h2 class="section-title" data-zh="使用前請詳閱" data-en="Please Read Before Using">使用前請詳閱</h2>
+  <p class="section-body" data-zh="使用 Uber Toilet 前，請確認以下條款內容。使用即視為同意本條款。" data-en="Before using Uber Toilet, please review the following terms. Continued use constitutes your agreement.">使用 Uber Toilet 前，請確認以下條款內容。使用即視為同意本條款。</p>
+  <div class="terms-grid">
+    <div class="term-card"><div class="term-num" data-zh="第 1 條" data-en="Article 1">第 1 條</div><h3 data-zh="服務適用對象" data-en="Eligible Users">服務適用對象</h3><p data-zh="本服務限 18 歲以上已完成會員註冊之用戶。未成年人須取得監護人同意。每人限建立一個帳號。" data-en="This service is available to registered members aged 18 and above. Minors require parental consent. One account per person.">本服務限 18 歲以上已完成會員註冊之用戶。未成年人須取得監護人同意。每人限建立一個帳號。</p></div>
+    <div class="term-card"><div class="term-num" data-zh="第 2 條" data-en="Article 2">第 2 條</div><h3 data-zh="費用與付款" data-en="Fees &amp; Payment">費用與付款</h3><p data-zh="費用為廁所使用費、時間手續費及服務費之合計，單次目標不超過 ¥1,000。付款透過 App 內預先登錄之信用卡或電子錢包自動扣款。" data-en="The total fee consists of the restroom fee, time fee, and service fee, targeting under ¥1,000 per use. Payment is automatically charged to the credit card or e-wallet registered in the app.">費用為廁所使用費、時間手續費及服務費之合計，單次目標不超過 ¥1,000。付款透過 App 內預先登錄之信用卡或電子錢包自動扣款。</p></div>
+    <div class="term-card"><div class="term-num" data-zh="第 3 條" data-en="Article 3">第 3 條</div><h3 data-zh="禁止事項" data-en="Prohibited Conduct">禁止事項</h3><p data-zh="車內禁止吸轉、飲食及攜帶危險物品。損壞設備或污染車軅者將被收取清詔費用。對司機施以言語暴力或騷擾者，帳號將立即停用。" data-en="Smoking, eating, and carrying dangerous items are prohibited. Damage or contamination incurs a cleaning charge. Verbal abuse or harassment of the driver results in immediate account suspension.">車內禁止吸轉、飲食及攜帶危險物品。損壞設備或污染車軅者將被收取清詔費用。對司機施以言語暴力或騷擾者，帳號將立即停用。</p></div>
+    <div class="term-card"><div class="term-num" data-zh="第 4 條" data-en="Article 4">第 4 條</div><h3 data-zh="取消政策" data-en="Cancellation Policy">取消政策</h3><p data-zh="計程車抵達前取消免費。抵達後 3 分鐘以內取消需支付 ¥300 取消費。頻繁取消者將受到帳號使用限制。" data-en="Cancellation before taxi arrival is free. Cancellation within 3 minutes of arrival incurs a ¥300 fee. Repeated cancellations may result in account restrictions.">計程車抵達前取消免費。抵達後 3 分鐘以內取消需支付 ¥300 取消費。頻繁取消者將受到帳號使用限制。</p></div>
+    <div class="term-card"><div class="term-num" data-zh="第 5 條" data-en="Article 5">第 5 條</div><h3 data-zh="免責事項" data-en="Disclaimer">免責事項</h3><p data-zh="因天候、交通壅塞或不可拗力因素導致到達時間大幅延誤時，本公司恕不負相關損害賠償責任。健康緊急情況請優先致電緊急救援服務。" data-en="In cases of significant delay due to weather, traffic, or force majeure, the company bears no liability. Health emergencies should be handled by contacting emergency services first.">因天候、交通壅塞或不可拗力因素導致到達時間大幅延誤時，本公司恕不負相關損害賠償責任。健康緊急情況請優先致電緊急救援服務。</p></div>
+    <div class="term-card"><div class="term-num" data-zh="第 6 條" data-en="Article 6">第 6 條</div><h3 data-zh="條款變更" data-en="Changes to Terms">條款變更</h3><p data-zh="本條款可能因服務改善而有所修訂，修訂前將事先通知。重要變更將透過 App 通知及電子郵件告知。繼續使用即視為同意修訂後條款。" data-en="These terms may be revised as the service improves, with prior notice. Important changes will be communicated via app notification and email. Continued use constitutes acceptance of the revised terms.">本條款可能因服務改善而有所修訂，修訂前將事先通知。重要變更將透過 App 通知及電子郵件告知。繼續使用即視為同意修訂後條款。</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">Uber Toilet<span class="dot">.</span></div>
+      <p class="footer-tagline" data-zh="隨時隨地，乾淨廁所送上門。" data-en="Clean restrooms, whenever and wherever you need them.">隨時隨地，乾淨廁所送上門。</p>
+    </div>
+    <div class="footer-links">
+      <h4 data-zh="服務" data-en="Services">服務</h4>
+      <ul>
+        <li><a href="#how" data-zh="使用方式" data-en="How It Works">使用方式</a></li>
+        <li><a href="#pricing" data-zh="收費標準" data-en="Pricing">收費標準</a></li>
+        <li><a href="#why" data-zh="為何選擇我們" data-en="Why Us">為何選擇我們</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4 data-zh="支援" data-en="Support">支援</h4>
+      <ul>
+        <li><a href="#" data-zh="常見問題" data-en="FAQ">常見問題</a></li>
+        <li><a href="#" data-zh="聯絡我們" data-en="Contact Us">聯絡我們</a></li>
+        <li><a href="#" data-zh="成為司機" data-en="Become a Driver">成為司機</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4 data-zh="法律資訊" data-en="Legal">法律資訊</h4>
+      <ul>
+        <li><a href="#privacy" data-zh="隱私政策" data-en="Privacy Policy">隱私政策</a></li>
+        <li><a href="#terms" data-zh="服務條款" data-en="Terms of Service">服務條款</a></li>
+        <li><a href="#" data-zh="特定商取引法" data-en="Legal Disclosure">特定商取引法</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Uber Toilet Inc. All rights reserved.</span>
+    <span data-zh="登記號碼：虛擬服務業 第000-0001號" data-en="Registration No.: Virtual Services 000-0001">登記號碼：虛擬服務業 第000-0001號</span>
+  </div>
+</footer>
+
+<script>
+var currentLang='zh';
+function setLang(lang){
+  currentLang=lang;
+  document.querySelectorAll('.lang-btn').forEach(function(b){b.classList.remove('active')});
+  document.querySelector('.lang-btn[onclick="setLang(\'' + lang + '\')"]').classList.add('active');
+  document.querySelectorAll('[data-'+lang+']').forEach(function(el){
+    var val=el.getAttribute('data-'+lang);
+    if(el.tagName==='INPUT'){el.placeholder=val}
+    else if(el.tagName==='OPTION'){el.textContent=val}
+    else if(el.tagName==='H1'){el.innerHTML=val}
+    else{el.textContent=val}
+  });
+  var lf=document.getElementById('location-field');
+  if(lf){lf.placeholder=lf.getAttribute('data-placeholder-'+lang)||lf.placeholder}
+  var em=document.getElementById('eta-msg');
+  if(em&&!em.classList.contains('dispatched')){
+    em.textContent=lang==='zh'?'平均抵達時間：3–8 分鐘':'Average arrival: 3–8 minutes';
+  }
+}
+function autoLocate(){
+  var f=document.getElementById('location-field');
+  if(!navigator.geolocation){f.placeholder=currentLang==='zh'?'此瀏覽器不支援定位功能':'Geolocation not supported';return}
+  f.placeholder=currentLang==='zh'?'正在取得位置資訊...':'Detecting location...';
+  navigator.geolocation.getCurrentPosition(
+    function(p){f.value=(currentLang==='zh'?'目前位置（緯度 ':'Current location (lat ')+p.coords.latitude.toFixed(4)+(currentLang==='zh'?'，經度 ':' lng ')+p.coords.longitude.toFixed(4)+')'},
+    function(){f.placeholder=currentLang==='zh'?'定位失敗，請手動輸入':'Detection failed. Please enter manually'}
+  )
+}
+function callTaxi(){
+  var f=document.getElementById('location-field'),m=document.getElementById('eta-msg');
+  if(!f.value.trim()){f.style.borderColor='#e24b4a';f.focus();return}
+  f.style.borderColor='';
+  m.textContent=currentLang==='zh'?'🚖 正在派車中...':'🚖 Dispatching your taxi...';
+  setTimeout(function(){
+    var eta=Math.floor(Math.random()*6)+3;
+    m.classList.add('dispatched');
+    m.textContent=currentLang==='zh'?'✅ 派車完成！預計抵達：約 '+eta+' 分鐘':'✅ Dispatched! ETA: ~'+eta+' minutes';
+    m.style.color='var(--accent)';
+  },2000)
+}
+</script>
+</body>
+</html>
